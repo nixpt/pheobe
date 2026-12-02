@@ -118,6 +118,7 @@ source of truth; this board mirrors them (rebuilt 2026-09-16, s457).
 - [x] **PHEOBE-47** (`tickets/PHEOBE-47-sandbox-redirected-config.md`) — moderate sandbox mounts env-redirected engine config dirs (CLAUDE_CONFIG_DIR, OPENCODE_CONFIG_DIR, CECE_HOME/KIMI_SHARE_DIR); fixes "Not logged in" under agent-launch. _(foreman s463)_
 - [x] **PHEOBE-48** (`tickets/PHEOBE-48-exclude-pheobe-from-engine-commits.md`) — `.pheobe/` kept out of engine self-commits via the worktree's git exclude; forced commits named in doubts. _(foreman s463)_
 - [x] **PHEOBE-46** (`tickets/PHEOBE-46-engine-parity.md`) — engine parity: every worker honours model/ttl/sandbox (shared engine.rs), task `provider`, truthful usd/turns, error-after-commit = exit 1, kimi tail filter, codex timeout; fixes timed-out engines never being killed. _(foreman s463)_
+- [ ] **PHEOBE-52** (`tickets/PHEOBE-52-bro-worker-adapter.md`) — `PHEOBE_PROVIDER=bro` worker adapter + `adopt/bro` kit (needs bro-cli BRO-134)
 - [ ] **PHEOBE-53** (`tickets/PHEOBE-53-scope-check-misses-engine-commits.md`) — scope check sees only uncommitted changes; engine commits (incl. `.pheobe/`) bypass `paths_allow` (P1)
 - [ ] **PHEOBE-54** (`tickets/PHEOBE-54-gate-evidence-and-coverage.md`) — excerpt the test summary, multi-command `done_when` (P2)
 - [ ] **PHEOBE-55** (`tickets/PHEOBE-55-claude-host-kit.md`) — Claude host-mode kit (P3)
