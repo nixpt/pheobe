@@ -10,6 +10,16 @@ use std::time::Duration;
 
 pub const CRATE: &str = "pheobe";
 pub const REPO: &str = "nixpt/pheobe";
+
+/// The User-Agent every pheobe HTTP request sends (update check and model
+/// calls). Some hosted endpoints sit behind a bot filter that answers a
+/// request with no User-Agent with an HTML challenge page instead of JSON.
+pub fn user_agent() -> String {
+    format!(
+        "pheobe/{} (+https://github.com/{REPO})",
+        env!("CARGO_PKG_VERSION")
+    )
+}
 pub const GIT_URL: &str = "https://github.com/nixpt/pheobe";
 
 const CRATES_URL: &str = "https://crates.io/api/v1/crates/pheobe";
@@ -262,10 +272,7 @@ pub fn parse_github_tags(body: &str) -> Option<String> {
 fn get(url: &str) -> Result<(u16, String)> {
     let client = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(2))
-        .user_agent(format!(
-            "pheobe/{} (+https://github.com/{REPO})",
-            env!("CARGO_PKG_VERSION")
-        ))
+        .user_agent(user_agent())
         .build()?;
     let resp = client.get(url).send()?;
     let code = resp.status().as_u16();

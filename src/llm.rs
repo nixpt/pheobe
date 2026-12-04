@@ -170,6 +170,7 @@ impl Provider for OpenAi {
         let url = format!("{}/chat/completions", self.base_url);
         let client = reqwest::blocking::Client::builder()
             .timeout(std::time::Duration::from_secs(endpoint_timeout_secs()))
+            .user_agent(crate::update::user_agent())
             .build()
             .context("http client")?;
         let mut req = client
@@ -218,5 +219,51 @@ mod tests {
         assert_eq!(endpoint_timeout_secs(), DEFAULT_TIMEOUT_SECS);
         std::env::remove_var("PHEOBE_TIMEOUT_SECS");
         assert_eq!(endpoint_timeout_secs(), DEFAULT_TIMEOUT_SECS);
+    }
+
+    /// Model calls carry pheobe's User-Agent (a request without one gets a
+    /// bot-check HTML page from some hosted endpoints, not JSON).
+    #[test]
+    fn chat_sends_pheobe_user_agent() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut head = Vec::new();
+            let mut buf = [0u8; 4096];
+            while !head.windows(4).any(|w| w == b"\r\n\r\n") {
+                let n = stream.read(&mut buf).unwrap();
+                if n == 0 {
+                    break;
+                }
+                head.extend_from_slice(&buf[..n]);
+            }
+            let body = r#"{"choices":[{"message":{"role":"assistant","content":"ok"}}]}"#;
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            stream.write_all(resp.as_bytes()).unwrap();
+            String::from_utf8_lossy(&head).to_string()
+        });
+        let client = OpenAi {
+            base_url: format!("http://{addr}/v1"),
+            api_key: String::new(),
+            model: "m".into(),
+        };
+        let (msg, _) = client.chat(&[Msg::user("hi")], &[]).unwrap();
+        assert_eq!(msg.content.as_deref(), Some("ok"));
+        let head = server.join().unwrap().to_ascii_lowercase();
+        let ua = head
+            .lines()
+            .find_map(|l| l.strip_prefix("user-agent:"))
+            .expect("request carried no user-agent");
+        assert!(
+            ua.trim()
+                .starts_with(&format!("pheobe/{}", env!("CARGO_PKG_VERSION"))),
+            "user-agent was {ua:?}"
+        );
     }
 }
