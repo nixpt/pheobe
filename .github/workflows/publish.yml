@@ -155,6 +155,17 @@ jobs:
         with:
           ref: refs/tags/${{ steps.t.outputs.tag }}
 
+      # The packaging script is newer than most tags (v1.2.2 and earlier do not
+      # have it), so take it from the default branch into a side directory and
+      # run it against the tag's tree. Tag source, main's tooling.
+      - uses: actions/checkout@v4
+        if: steps.t.outputs.tag != ''
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .release-tools
+          sparse-checkout: scripts/package-release.sh
+          sparse-checkout-cone-mode: false
+
       - name: tag must match Cargo.toml version
         if: steps.t.outputs.tag != ''
         env:
@@ -184,7 +195,7 @@ jobs:
         if: steps.t.outputs.tag != ''
         env:
           VERSION: ${{ steps.t.outputs.version }}
-        run: scripts/package-release.sh "$VERSION" "$TARGET" dist
+        run: .release-tools/scripts/package-release.sh "$VERSION" "$TARGET" dist
 
       - name: attach to the GitHub release (idempotent)
         if: steps.t.outputs.tag != ''
