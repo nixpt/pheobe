@@ -28,6 +28,12 @@ pheobe update                   # later upgrades (same cargo install)
 cargo install --path .          # from a checkout
 ```
 
+Prebuilt Linux binary (x86_64, glibc 2.35 or newer): each GitHub release carries
+`pheobe-<version>-x86_64-unknown-linux-gnu.tar.gz` and `SHA256SUMS`. The archive
+has one top-level directory, `pheobe-<version>-x86_64-unknown-linux-gnu/`,
+holding `pheobe`, `README.md`, `LICENSE-APACHE`, `LICENSE-MIT` and `BUILD-INFO`.
+Verify with `sha256sum -c --ignore-missing SHA256SUMS`.
+
 Requirements: `git`. Optional: `bwrap` (sandbox tiers), `kitchen` or `buckets`
 (worktree primitives — plain `git worktree` is the fallback), `polydex` /
 `code-atlas` (structural read/write), `dejavue` (repo memory). `pheobe doctor`
