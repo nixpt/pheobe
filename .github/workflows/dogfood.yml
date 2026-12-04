@@ -1,13 +1,16 @@
 # dogfood — run pheobe on its own repo through nixpt/run-pheobe.
 #
 # Manual only (workflow_dispatch): it calls a real model, so it never runs on
-# push or on pull requests from forks. It does not push or open a PR: the
-# run's report is uploaded as an artifact for a person to read.
+# push or on pull requests from forks. By default it is a dry run: nothing is
+# pushed and the run's report is uploaded as an artifact for a person to read.
+# With open-pr checked, a successful run pushes its branch and opens a PR.
 #
 # Needs, in the repo settings:
 #   secret   PHEOBE_API_KEY   key for the endpoint
 #   variable PHEOBE_BASE_URL  OpenAI-shaped base URL (…/v1)
-#   variable PHEOBE_MODEL     model name the endpoint serves
+#   variable PHEOBE_MODEL     default model name the endpoint serves
+# and, for open-pr, Actions > General > "Allow GitHub Actions to create and
+# approve pull requests".
 name: dogfood
 
 on:
@@ -16,7 +19,7 @@ on:
       version:
         description: "pheobe release to run (pinned)"
         required: true
-        default: "1.3.1"
+        default: "1.3.2"
       task:
         description: "The task, in plain words"
         required: true
@@ -29,9 +32,20 @@ on:
         description: "Files pheobe may touch"
         required: false
         default: "README.md"
+      model:
+        description: "Model for this run (empty = the PHEOBE_MODEL variable). It must support tool calls."
+        required: false
+        default: ""
+      open-pr:
+        description: "On success, push the branch and open a pull request"
+        type: boolean
+        default: false
 
+# contents/pull-requests write are used only when open-pr is checked; the
+# action hands the token to the run only then.
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 jobs:
   run:
@@ -49,9 +63,9 @@ jobs:
           paths-allow: ${{ inputs.paths-allow }}
           ttl: 20m
           base-url: ${{ vars.PHEOBE_BASE_URL }}
-          model: ${{ vars.PHEOBE_MODEL }}
+          model: ${{ inputs.model || vars.PHEOBE_MODEL }}
           api-key: ${{ secrets.PHEOBE_API_KEY }}
-          open-pr: "false"
+          open-pr: ${{ inputs.open-pr }}
           fail-on-error: "true"
           upload-report: "true"
           artifact-name: dogfood-report
@@ -62,13 +76,17 @@ jobs:
           OK: ${{ steps.pheobe.outputs.ok }}
           STATUS: ${{ steps.pheobe.outputs.status }}
           BRANCH: ${{ steps.pheobe.outputs.branch }}
+          PR_URL: ${{ steps.pheobe.outputs.pr-url }}
+          MODEL: ${{ inputs.model || vars.PHEOBE_MODEL }}
           WT: ${{ steps.pheobe.outputs.worktree }}
           BASE: ${{ github.sha }}
         run: |
           {
             echo "### pheobe dogfood"
             echo "- ok: ${OK:-unknown}, status: ${STATUS:-unknown}"
+            echo "- model: ${MODEL}"
             echo "- branch: ${BRANCH:-none}"
+            echo "- pull request: ${PR_URL:-none}"
             if [ -n "$WT" ] && [ -d "$WT" ]; then
               echo
               echo '```diff'
