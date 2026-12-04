@@ -238,7 +238,12 @@ pub fn languages(worktree: &Path) -> Result<Option<String>> {
 /// Returns "" when absent or stale — list the languages FIRST (small signal,
 /// cheap), then hotspots (the interesting meat).
 pub fn orient_brief(worktree: &Path) -> String {
-    let Some(bin) = polydex_bin() else {
+    orient_brief_with(worktree, polydex_bin())
+}
+
+/// [`orient_brief`] with the backend lookup already done.
+fn orient_brief_with(worktree: &Path, bin: Option<PathBuf>) -> String {
+    let Some(bin) = bin else {
         return String::new();
     };
     let Some(st) = index_status(worktree) else {
@@ -449,19 +454,18 @@ esac
 
     #[test]
     fn orient_brief_empty_when_backend_absent() {
-        let _lock = PATH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let dir = scratch("no-backend");
-        let real_path = std::env::var("PATH").unwrap_or_default();
-        // PATH with no polydex: use a directory with nothing in it
+        // a PATH of one empty dir has no polydex. Passed as a value: setting
+        // the process PATH would hide `git`/`sh` from parallel tests.
         let empty = dir.join("nothings");
         std::fs::create_dir_all(&empty).unwrap();
-        unsafe { std::env::set_var("PATH", empty.display().to_string()) };
+        let bin = scan_path_for(&empty.display().to_string(), POLYDEX_NAMES);
+        assert!(bin.is_none());
         assert_eq!(
-            orient_brief(&dir),
+            orient_brief_with(&dir, bin),
             "",
             "absent backend = no structural brief"
         );
-        unsafe { std::env::set_var("PATH", &real_path) };
         std::fs::remove_dir_all(&dir).ok();
     }
 

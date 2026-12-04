@@ -78,8 +78,13 @@ pub fn ensure_at_intake(tier: &Tier) -> Result<()> {
 
 /// `bwrap` on PATH?  Returns its path for the failure message.
 fn find_bwrap() -> Option<PathBuf> {
-    let path = std::env::var_os("PATH")?;
-    for dir in std::env::split_paths(&path) {
+    find_bwrap_in(&std::env::var_os("PATH")?)
+}
+
+/// `bwrap` in this PATH value. Split out so tests need not change the
+/// process-wide PATH (which parallel tests use to find `git` and `sh`).
+fn find_bwrap_in(path: &std::ffi::OsStr) -> Option<PathBuf> {
+    for dir in std::env::split_paths(path) {
         let cand = dir.join("bwrap");
         if cand.is_file() {
             use std::os::unix::fs::PermissionsExt;
@@ -170,10 +175,24 @@ pub fn strict_allowed(cmd: &str) -> bool {
 /// caller should run the plain `Command`).  Returns `Err` only when the
 /// sandbox is `strict` and `bwrap` is missing (fail-closed).
 pub fn sandboxed_command(cmd: &str, worktree: &Path, tier: &Tier) -> Result<Option<Command>> {
+    let bwrap = match tier {
+        Tier::Free => None,
+        Tier::Strict | Tier::Moderate => find_bwrap(),
+    };
+    sandboxed_command_with(cmd, worktree, tier, bwrap)
+}
+
+/// [`sandboxed_command`] with the `bwrap` lookup already done.
+fn sandboxed_command_with(
+    cmd: &str,
+    worktree: &Path,
+    tier: &Tier,
+    bwrap: Option<PathBuf>,
+) -> Result<Option<Command>> {
     match tier {
         Tier::Free => Ok(None),
         Tier::Strict | Tier::Moderate => {
-            let bwrap = find_bwrap().ok_or_else(|| {
+            let bwrap = bwrap.ok_or_else(|| {
                 anyhow::anyhow!(
                     "sandbox '{tier}' requires `bwrap` but it was not found on PATH — \
                      set PHEOBE_SANDBOX=free to run unsandboxed, or install bubblewrap"
@@ -206,9 +225,10 @@ pub const MODERATE_FALLBACK_DOUBT: &str =
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
 
-    static PATH_LOCK: Mutex<()> = Mutex::new(());
+    /// One lock for every test that changes `PATH`: two locks let a
+    /// save/restore pair in one module undo the other's change.
+    use crate::structint::tests::PATH_LOCK;
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
@@ -285,19 +305,17 @@ mod tests {
     #[test]
     fn strict_without_bwrap_fails_closed() {
         let dir = scratch("no-bwrap");
-        let _lock = PATH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let real_path = std::env::var("PATH").unwrap_or_default();
-        // empty PATH = no bwrap
+        // a PATH of one empty dir has no bwrap. Passed as a value: setting
+        // the process PATH would hide `git`/`sh` from parallel tests.
         let empty = dir.join("empty");
         std::fs::create_dir_all(&empty).unwrap();
-        unsafe { std::env::set_var("PATH", empty.display().to_string()) };
+        assert!(find_bwrap_in(empty.as_os_str()).is_none());
         let err = format!(
             "{:#}",
-            sandboxed_command("ls", &dir, &Tier::Strict).unwrap_err()
+            sandboxed_command_with("ls", &dir, &Tier::Strict, None).unwrap_err()
         );
         assert!(err.contains("bwrap"), "names the missing tool: {err}");
         assert!(err.contains("free"), "tells you the escape hatch: {err}");
-        unsafe { std::env::set_var("PATH", &real_path) };
         std::fs::remove_dir_all(&dir).ok();
     }
 

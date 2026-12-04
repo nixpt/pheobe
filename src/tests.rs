@@ -36,12 +36,17 @@ use std::path::{Path, PathBuf};
 
 /// Write an executable `#!/bin/sh` shim at `dir/name` without ETXTBSY.
 ///
-/// The dest inode is never open for write: we write+chmod a sibling tmp
-/// and rename onto `name`. A parallel test's `fork` can inherit a write fd
-/// on the tmp; `execve` of the dest then succeeds (issue 10).
+/// The bytes are written by a child `sh`, never through a write fd in this
+/// process. If this process held one, a parallel test that forks before its
+/// child's exec closes the inherited fd would keep the inode open for write,
+/// and exec of the shim would fail with ETXTBSY. Renaming a tmp file does not
+/// help: the rename keeps the inode (issue 10; the release gate on d6ad48c).
+/// The tmp + rename keeps the dest atomic for a reader. The child gets a
+/// fixed PATH: a parallel test may point PATH at a dir of shims.
 ///
 /// `body` is the script after the shebang, unless it already starts with `#!`.
 pub(crate) fn write_shim(dir: &Path, name: &str, body: &str) -> PathBuf {
+    use std::io::Write;
     let path = dir.join(name);
     let tmp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
     let script = if body.starts_with("#!") {
@@ -49,12 +54,28 @@ pub(crate) fn write_shim(dir: &Path, name: &str, body: &str) -> PathBuf {
     } else {
         format!("#!/bin/sh\n{body}")
     };
-    std::fs::write(&tmp, script).unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
+    let mut child = std::process::Command::new("/bin/sh")
+        .args(["-c", "cat > \"$1\" && chmod 755 \"$1\"", "sh"])
+        .arg(&tmp)
+        .env("PATH", "/usr/bin:/bin")
+        .stdin(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(script.as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(
+        out.status.success(),
+        "write_shim {}: {} {}",
+        path.display(),
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
     std::fs::rename(&tmp, &path).unwrap();
     path
 }
