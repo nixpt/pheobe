@@ -39,6 +39,28 @@ Requirements: `git`. Optional: `bwrap` (sandbox tiers), `kitchen` or `buckets`
 `code-atlas` (structural read/write), `dejavue` (repo memory). `pheobe doctor`
 reports what it found.
 
+## Run in GitHub Actions
+
+[`nixpt/run-pheobe`](https://github.com/nixpt/run-pheobe) wraps `pheobe run` as a
+GitHub Action: it installs the pinned release, runs the task in the checkout's
+worktree, and exposes the report as step outputs (`ok`, `status`, `branch`,
+`worktree`, `pr-url`).
+
+```yaml
+- id: pheobe
+  uses: nixpt/run-pheobe@v1
+  with:
+    version: 1.3.2                        # pheobe release to run
+    task: Add --json output to `foo report`
+    done-when: cargo test -p foo report   # must exit 0 in the worktree
+    base-url: ${{ secrets.PHEOBE_BASE_URL }}
+    model: your-model
+    api-key: ${{ secrets.PHEOBE_API_KEY }}
+```
+
+This repo dogfoods it that way: `.github/workflows/dogfood.yml` is a full
+example (TTL, `paths-allow`, report artifact, opt-in open-PR).
+
 ## Quick start
 
 ```sh
