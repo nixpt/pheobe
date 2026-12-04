@@ -15,6 +15,7 @@ installs the same contract; only the wiring differs per host.
 | cursor | host (SDK `Agent.create` + IDE `~/.cursor/agents/` + CLI `--sandbox`) | `adopt/cursor/def.md`, `adopt/cursor/pheobe-host.md` | `pheobe adopt cursor` |
 | kimi | self (config def + provider env) | `adopt/kimi/def.md` | `pheobe adopt kimi` |
 | agy | host (Skill `.agents/skills/pheobe/SKILL.md` + subagent def) | `adopt/agy/README.md`, `adopt/agy/skill.md` | `pheobe adopt agy` |
+| muse | host (Skill `SKILL.md` + `skill.yaml` in Muse custom skills) | `adopt/muse/README.md`, `adopt/muse/skill.md`, `adopt/muse/skill.yaml` | `pheobe adopt muse` |
 
 ## Install
 

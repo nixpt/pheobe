@@ -3,7 +3,7 @@
 **A coding workhorse with no face. Task in, worktree branch + handoff report out.**
 
 pheobe is a headless coding agent built to be *adopted as a subagent* — by
-another agent harness (Claude Code, opencode, codex, cursor, kimi, agy, Copilot CLI, bro) or by
+another agent harness (Claude Code, opencode, codex, cursor, kimi, agy, Muse, Copilot CLI, bro) or by
 a human's shell. No TUI, no daemon, no session store. It takes a scoped task,
 does the work in its own git worktree on a fresh branch, verifies the result
 against a mechanical `done_when` gate, and returns one JSON report. It never
@@ -92,7 +92,7 @@ implemented and is no longer claimed.)
 | `pheobe verify <task.json>` | `done_when` + path-allowlist gate only; exit 0/1 |
 | `pheobe host setup <task.json>` | host supervisor: intake + worktree + empty plan; JSON `{ok, worktree, branch, task}` |
 | `pheobe host finish <task.json>` | host supervisor: `done_when` + allowlist in `--worktree` (cwd default); JSON; exit 0/1 |
-| `pheobe adopt <claude\|claude-sdk\|opencode\|opencode-self\|codex\|cursor\|kimi\|agy>` | print that harness's adoption kit |
+| `pheobe adopt <claude\|claude-sdk\|opencode\|opencode-self\|codex\|cursor\|kimi\|agy\|muse>` | print that harness's adoption kit |
 | `pheobe acp --stdio` | Agent Client Protocol server over stdio (e.g. `bro synapse dispatch -- pheobe acp --stdio`) |
 | `pheobe ctx seed` / `ctx brief --for-repo <dir>` / `ctx list` | knowledge drive: land the built-in corpus in `~/.pheobe/knowledge`, then brief the prompt with the entries that match a repo |
 | `pheobe learn …` | closed-loop lesson store |
@@ -215,7 +215,8 @@ env. `docs/LOCAL_MODELS.md` has the why, measured model notes, and sizing.
 contract: Claude Code subagent defs (self and host), an Agent SDK snippet,
 opencode agent defs, a codex bash-tool invocation, a cursor host kit
 (SDK `Agent.create` + IDE `~/.cursor/agents/` + CLI `--sandbox` map), a
-kimi def, an Antigravity (`agy`) skill and subagent def. `pheobe adopt <name>`
+kimi def, an Antigravity (`agy`) skill and subagent def, and a Muse
+host-mode skill (`SKILL.md` + `skill.yaml`). `pheobe adopt <name>`
 prints the kit; `adopt/README.md` states the contract every kit wraps.
 
 ## Design

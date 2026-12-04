@@ -1,0 +1,5 @@
+name: "pheobe"
+title: "Pheobe host mode"
+description: "Run a scoped coding task through pheobe in host mode: provision an isolated git worktree, do the work with your own tools, and gate the exit on a mechanical done_when check with a JSON handoff report. Use for concrete fix, add, or verify tasks, not open-ended work."
+category: "Work and knowledge"
+include_in_prompt: true
