@@ -11,9 +11,10 @@ pheobe cannot drive Muse as a subprocess the way it drives a CLI.
 Copy the skill into Muse's custom skills folder:
 
 ```sh
-mkdir -p ~/workspace/custom-skills/pheobe/
-cp skill.md ~/workspace/custom-skills/pheobe/SKILL.md
-cp skill.yaml ~/workspace/custom-skills/pheobe/skill.yaml
+SKILLS="$HOME/workspace"/custom-skills    # Muse's custom skills folder
+mkdir -p "$SKILLS/pheobe"
+cp skill.md "$SKILLS/pheobe/SKILL.md"
+cp skill.yaml "$SKILLS/pheobe/skill.yaml"
 ```
 
 Standalone install with the same files, plus a human install guide, lives

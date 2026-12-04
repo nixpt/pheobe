@@ -22,7 +22,7 @@
 
 ## Write the task file
 
-- Write one JSON task file for the task, such as /tmp/pheobe-task.json, with the fields in [references/task-json.md](references/task-json.md).
+- Write one JSON task file for the task, such as /tmp/pheobe-task.json, with the fields in the [task file example](https://github.com/nixpt/pheobe#quick-start).
 
 - Give done_when a command that exits 0 only when the work is done, and keep paths_allow tight to the files the task may touch.
 
@@ -62,7 +62,7 @@
 
 ## Hand off
 
-- End with one JSON report in the shape in [references/task-json.md](references/task-json.md), with ok, task, branch, worktree, commits, tests, summary, next steps, and doubts.
+- End with one JSON report in the shape of the [shared JSON contract](https://github.com/nixpt/pheobe/blob/main/adopt/README.md#the-shared-json-contract), with ok, task, branch, worktree, commits, tests, summary, next steps, and doubts.
 
 - Read commits and doubts before reporting success, and surface any unverified assumption in doubts.
 
