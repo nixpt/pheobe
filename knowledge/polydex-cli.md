@@ -4,7 +4,7 @@ name: polydex CLI
 kind: external
 version: "passport-1"
 last_verified: 2026-09-16
-verified_by: nixp
+verified_by: maintainer
 cutoff_gap: true
 tags: [polydex, code-intelligence, cli, mcp, tooling, external]
 sources:

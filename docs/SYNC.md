@@ -1,7 +1,7 @@
 # pheobe work and discussion channel
 
 Use `scripts/pheobe-sync` for pheobe task coordination, progress, blockers, handoffs,
-and design discussion. It wraps the existing jokersquad `agent-sync` protocol;
+and design discussion. It wraps the existing fleet `agent-sync` protocol;
 it does not introduce another message format or daemon.
 
 ```bash

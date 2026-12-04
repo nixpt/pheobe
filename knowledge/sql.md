@@ -4,7 +4,7 @@ name: SQL
 kind: external
 version: "passport-1"
 last_verified: 2026-09-16
-verified_by: nixp
+verified_by: maintainer
 cutoff_gap: false
 tags: [sql, sqlite, passport, tooling, migrations]
 sources:

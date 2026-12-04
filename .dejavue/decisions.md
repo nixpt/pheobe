@@ -53,7 +53,7 @@ Author type: orchestrator
 ## 2026-09-16T16:00:07-05:00 — [STRATEGIC] [ADOPTED] [ARCHITECTURAL] Live coordination is scripts/pheobe-sync; decisions here, status on the board
 
 Reason:
-jokersquad agent-sync, one JSONL per primary checkout shared by worktrees (PHEOBE-24) — three agents landed on main in one afternoon with no channel before it. The channel is the conversation; .dejavue/ holds decisions; .jagent/planning/ holds status.
+the fleet tooling agent-sync, one JSONL per primary checkout shared by worktrees (PHEOBE-24) — three agents landed on main in one afternoon with no channel before it. The channel is the conversation; .dejavue/ holds decisions; .jagent/planning/ holds status.
 
 Artifacts: scripts/pheobe-sync, docs/SYNC.md
 

@@ -2,12 +2,12 @@ name: release
 
 # Bumps the workspace version on every push to main (i.e. after a
 # merge), then tags vX.Y.Z. Bump logic lives in scripts/bump-version.sh
-# (installed by squadron/bin/bump-version --install) so it runs standalone in
-# CI with no squadron/bin on PATH.
+# (installed by the upstream bump script with --install) so it runs
+# standalone in CI with no fleet tooling on PATH.
 #
 # branches/BUMPVER_MAIN_BRANCH below are this repo's ACTUAL default branch,
-# detected at install time (not hardcoded 'main' — see squadron/bin/bump-
-# version's detect_default_branch(); a repo whose default is master got a
+# detected at install time (not hardcoded 'main' — see the upstream bump script's
+# default-branch detection; a repo whose default is master got a
 # release job that could never fire on a real push before this).
 #
 # Loop-safe: pushes made with the default GITHUB_TOKEN do NOT trigger new

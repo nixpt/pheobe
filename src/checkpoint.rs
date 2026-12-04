@@ -1,4 +1,4 @@
-//! Named working-state snapshots — jokersquad `checkpoint` discipline ported
+//! Named working-state snapshots — fleet `checkpoint` discipline ported
 //! to pheobe's shape (git stash create plumbing). `create` NEVER touches the
 //! working tree: `git stash create` only mints commit objects and `stash
 //! store` records the ref — work continues uninterrupted. The registry is
