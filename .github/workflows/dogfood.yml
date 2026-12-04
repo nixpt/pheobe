@@ -1,0 +1,78 @@
+# dogfood — run pheobe on its own repo through nixpt/run-pheobe.
+#
+# Manual only (workflow_dispatch): it calls a real model, so it never runs on
+# push or on pull requests from forks. It does not push or open a PR: the
+# run's report is uploaded as an artifact for a person to read.
+#
+# Needs, in the repo settings:
+#   secret   PHEOBE_API_KEY   key for the endpoint
+#   variable PHEOBE_BASE_URL  OpenAI-shaped base URL (…/v1)
+#   variable PHEOBE_MODEL     model name the endpoint serves
+name: dogfood
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "pheobe release to run (pinned)"
+        required: true
+        default: "1.3.1"
+      task:
+        description: "The task, in plain words"
+        required: true
+        default: "In README.md, add a short section named 'Run in GitHub Actions' that points to the nixpt/run-pheobe action and shows a minimal workflow step using it with version, task, done-when, base-url, model and api-key inputs. Change nothing else."
+      done-when:
+        description: "Shell command that must exit 0 in the worktree"
+        required: true
+        default: "grep -q '^## Run in GitHub Actions' README.md && grep -q 'nixpt/run-pheobe@v1' README.md"
+      paths-allow:
+        description: "Files pheobe may touch"
+        required: false
+        default: "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pheobe
+        uses: nixpt/run-pheobe@v1
+        with:
+          version: ${{ inputs.version }}
+          task: ${{ inputs.task }}
+          done-when: ${{ inputs.done-when }}
+          paths-allow: ${{ inputs.paths-allow }}
+          ttl: 20m
+          base-url: ${{ vars.PHEOBE_BASE_URL }}
+          model: ${{ vars.PHEOBE_MODEL }}
+          api-key: ${{ secrets.PHEOBE_API_KEY }}
+          open-pr: "false"
+          fail-on-error: "true"
+          upload-report: "true"
+          artifact-name: dogfood-report
+
+      - name: Summary
+        if: always()
+        env:
+          OK: ${{ steps.pheobe.outputs.ok }}
+          STATUS: ${{ steps.pheobe.outputs.status }}
+          BRANCH: ${{ steps.pheobe.outputs.branch }}
+          WT: ${{ steps.pheobe.outputs.worktree }}
+          BASE: ${{ github.sha }}
+        run: |
+          {
+            echo "### pheobe dogfood"
+            echo "- ok: ${OK:-unknown}, status: ${STATUS:-unknown}"
+            echo "- branch: ${BRANCH:-none}"
+            if [ -n "$WT" ] && [ -d "$WT" ]; then
+              echo
+              echo '```diff'
+              git -C "$WT" diff "$BASE" | head -n 300
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
