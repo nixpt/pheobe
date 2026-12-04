@@ -35,3 +35,17 @@ jobs:
 
       - name: Package (crates.io readiness)
         run: cargo package --no-verify
+
+  hygiene:
+    # Public-repo hygiene (#21): no absolute workspace/home paths, and none of
+    # the internal names listed in the INTERNAL_NAMES secret. The list is a
+    # secret, not a variable: GitHub prints a step's env in the log header and
+    # masks only secrets. Forks and fork PRs get no secret, so the name check
+    # is skipped there and the path check still runs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for private workspace detail
+        env:
+          INTERNAL_NAMES: ${{ secrets.INTERNAL_NAMES }}
+        run: scripts/check-hygiene

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# check-hygiene — fail if tracked files carry private workspace detail (#21).
+#
+# Two checks over `git ls-files`:
+#   1. absolute workspace paths (/workspace/...) and home paths
+#      (/home/<user>/...). Test fixtures use the placeholder users below.
+#   2. internal names from $INTERNAL_NAMES (comma or newline separated,
+#      matched as whole words, case-insensitive). The list is NOT committed:
+#      CI reads it from a repository variable. Unset (forks, local runs)
+#      means this check is skipped.
+#
+# Findings print as file:line only, never the matched text, so a public CI
+# log does not repeat what it found. Exit 0 clean, 1 findings, 2 usage.
+set -euo pipefail
+
+[[ $# -eq 0 ]] || { echo "usage: check-hygiene (no arguments; reads INTERNAL_NAMES)" >&2; exit 2; }
+cd "$(git rev-parse --show-toplevel)"
+
+# Placeholder home directories used by tests; anything else is a real path.
+fixture_users='u|someone|user|runner|me|example'
+found=0
+
+report() { # $1 = label, stdin = grep -n output (file:line:text)
+    local label=$1 hit
+    while IFS= read -r hit; do
+        printf '::error file=%s,line=%s::%s\n' "${hit%%:*}" "$(cut -d: -f2 <<<"$hit")" "$label"
+        found=1
+    done
+}
+
+paths=$(git ls-files -z -- . ":!scripts/check-hygiene" | xargs -0 grep -InE '/workspace/|/home/[A-Za-z0-9._-]+/' -- 2>/dev/null \
+    | grep -vE "/home/(${fixture_users})/" || true)
+[[ -z $paths ]] || report "absolute workspace or home path" <<<"$paths"
+
+names=${INTERNAL_NAMES:-}
+if [[ -n ${names//[[:space:],]/} ]]; then
+    pattern=$(tr ',' '\n' <<<"$names" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | grep -v '^$' \
+        | sed 's/[][\.*^$|+?(){}]/\\&/g' | paste -sd'|')
+    hits=$(git ls-files -z -- . ":!scripts/check-hygiene" | xargs -0 grep -InwiE "($pattern)" -- 2>/dev/null || true)
+    [[ -z $hits ]] || report "internal name (see the INTERNAL_NAMES repository variable)" <<<"$hits"
+else
+    echo "check-hygiene: INTERNAL_NAMES unset, name check skipped"
+fi
+
+if [[ $found -eq 1 ]]; then
+    echo "check-hygiene: findings above (file:line only)" >&2
+    exit 1
+fi
+echo "check-hygiene: clean"

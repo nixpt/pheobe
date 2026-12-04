@@ -1,6 +1,6 @@
 //! PHEOBE-47: env-redirected engine config dirs are mounted in the moderate sandbox.
-//! s463: agent-launch set CLAUDE_CONFIG_DIR to a common agent home under
-//! /workspace/.squad/…; bwrap didn't mount it and claude-sdk came up "Not logged in".
+//! A launcher set CLAUDE_CONFIG_DIR to a shared agent home outside $HOME;
+//! bwrap didn't mount it and claude-sdk came up "Not logged in".
 
 use crate::engine::{
     moderate_bwrap_args, redirected_config, Mounts, AGY_ENV_RW, CLAUDE_ENV_RW, KIMI_ENV_RW,

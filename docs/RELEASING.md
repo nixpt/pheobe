@@ -50,7 +50,7 @@ the token (secret or a local `cargo publish`); after that the secret can go.
 `GITHUB_TOKEN`; the `fleet-default-main-protection` ruleset (deletion +
 non-fast-forward only) permits that fast-forward push. If the ruleset ever
 gains a `pull_request` rule, the bump push is refused *before* the tag is
-pushed (zorro#128 ordering) and the run fails loudly — no orphan tag.
+pushed (bump first, tag second) and the run fails loudly — no orphan tag.
 
 ## Kit provenance
 

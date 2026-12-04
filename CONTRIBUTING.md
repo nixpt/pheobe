@@ -13,14 +13,12 @@ needs something extra, it is called out below.
 
 1. `README.md` for the shape of the thing; `DESIGN.md` for why it is shaped
    that way.
-2. `.jagent/planning/TASKS.md` and `.jagent/planning/tickets/` — most
-   non-trivial work already has a `PHEOBE-N` ticket with a problem statement,
-   success criteria and explicit non-goals. Read it first; it may have
-   already decided what you were about to re-litigate. Field defects live in
-   `.jagent/issues/`.
+2. The GitHub issues — open and closed. The maintainers' `PHEOBE-N`
+   tickets and planning board are kept outside this repository (#21); an
+   issue or a `PHEOBE-N` reference in the history is the public trail.
 3. `dejavue context` — the recorded decisions and their reasons.
-4. If your change is not covered by a ticket or issue, open one before
-   writing code (template: `.jagent/planning/templates/ticket.md`).
+4. If your change is not covered by an issue, open one before writing code:
+   problem, success criteria, non-goals.
 
 ## Ground rules
 
