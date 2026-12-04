@@ -114,9 +114,9 @@ write_version() {
   if [ -f Cargo.toml ] && grep -qE '^\[(workspace\.package|package)\]' Cargo.toml 2>/dev/null; then
     # Bump EVERY literal version= line under [workspace.package] AND/OR
     # [package] in one pass — a manifest that is both a workspace and its own
-    # package (e.g. zorro: members = [".", "xtask"]) has two independent
+    # package (e.g. members = [".", "xtask"]) has two independent
     # literal version surfaces; bumping only the first-matched section
-    # silently leaves the other stale (zorro's real d40a732 finding).
+    # silently leaves the other stale (a real finding in a sibling repo).
     awk -v nextver="$nextver" '/^\[workspace\.package\]/{ws=1;pk=0;print;next}/^\[package\]/{pk=1;ws=0;print;next}/^\[/{ws=0;pk=0;print;next}(ws||pk)&&/^[[:space:]]*version[[:space:]]*=/{print "version = \"" nextver "\"";next}{print}' Cargo.toml > Cargo.toml.tmp
     [ -s Cargo.toml.tmp ] || { log "write_version: awk produced empty output, refusing to overwrite Cargo.toml"; rm -f Cargo.toml.tmp; exit 1; }
     mv Cargo.toml.tmp Cargo.toml
@@ -159,7 +159,7 @@ if [ -f Cargo.toml ] && command -v cargo >/dev/null 2>&1; then
   # no compilation. A full `cargo check` needed the whole dep tree to BUILD on
   # the CI runner and failed fast there (swallowed by ||), shipping stale locks.
   cargo update --workspace >/dev/null 2>&1 || true
-  # Path-dep repos (e.g. zorro's optional ../zpu) make EVERY cargo command fail
+  # Path-dep repos (e.g. an optional ../sibling path dep) make EVERY cargo command fail
   # on a bare CI runner (siblings not checked out) — so the lock may still
   # carry $CUR after the `cargo update` above. Fall back to a text rewrite
   # that bumps ONLY this workspace's own members, keyed by name: path deps also
@@ -193,7 +193,7 @@ fi
 
 # Mechanical CHANGELOG.md entry (commit subjects since last tag) — only if the
 # repo already has one; never creates one. Ported from the direct-bump path
-# (the template originally lacked it: v0.19.1/v0.19.2 on zorro shipped without
+# (the template originally lacked it: v0.19.1/v0.19.2 of a sibling repo shipped without
 # changelog lines — s408 fix).
 if [ -f CHANGELOG.md ]; then
   ENTRY_FILE="$(mktemp)"
@@ -250,13 +250,13 @@ if git remote get-url origin >/dev/null 2>&1; then
   # when branch protection refuses HEAD:${MAIN_BRANCH} (e.g. a pull_request
   # ruleset with no bypass actor for the release token), the tag half still
   # lands — stranding a vX.Y.Z tag that is not an ancestor of the branch while
-  # the branch's version file still reads the OLD version (zorro#128: v0.31.1
-  # orphaned by fleet-default-main-protection). A refused release must leave
+  # the branch's version file still reads the OLD version (a sibling repo's v0.31.1
+  # was orphaned this way by a branch ruleset). A refused release must leave
   # NO tag on origin.
   if ! git push origin "HEAD:${MAIN_BRANCH}"; then
     log "ERROR: bump-commit push to ${MAIN_BRANCH} was refused — NOT pushing tag v${NEXT}."
     log "branch protection likely blocks direct pushes here; the release automation needs a"
-    log "bypass actor or a PR-based release flow (see nixpt/zorro#128 for the worked options)."
+    log "bypass actor or a PR-based release flow (see docs/RELEASING.md)."
     log "the bump commit + tag exist locally only; drop the tag with: git tag -d v${NEXT}"
     exit 1
   fi

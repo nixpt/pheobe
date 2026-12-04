@@ -33,7 +33,7 @@ Author type: orchestrator
 ## 2026-09-16T16:00:07-05:00 — [STRATEGIC] [ADOPTED] [ARCHITECTURAL] Release channel: version moves with the work; publish the tagged commit
 
 Reason:
-release.yml bumps from conventional-commit subjects (feat→minor, fix→patch, !→major, docs/chore no-op), pushes the bump commit BEFORE the tag (zorro#128 ordering), then publish.yml publishes exactly the tagged commit to crates.io (api-drift precedent, Trusted Publishing first). First release is a hand tag v0.1.0. No path/git deps (RULES §5) so the tarball builds alone.
+release.yml bumps from conventional-commit subjects (feat→minor, fix→patch, !→major, docs/chore no-op), pushes the bump commit BEFORE the tag (so a failed push leaves no orphan tag), then publish.yml publishes exactly the tagged commit to crates.io (api-drift precedent, Trusted Publishing first). First release is a hand tag v0.1.0. No path/git deps (RULES §5) so the tarball builds alone.
 
 Artifacts: .github/workflows/release.yml, .github/workflows/publish.yml, docs/RELEASING.md
 

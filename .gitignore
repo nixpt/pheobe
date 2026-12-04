@@ -15,3 +15,6 @@ Cargo.lock
 .dejavue/timeline.jsonl.bak-*
 # agent worktrees live inside the repo (squadron SQ-204)
 .jagent/worktrees/
+
+# planning and tickets live in the private workspace, not in this public repo (#21)
+.jagent/

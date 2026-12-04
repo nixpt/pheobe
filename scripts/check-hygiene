@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# check-hygiene — fail if tracked files carry private workspace detail (#21).
+#
+# Two checks over the tracked (index) content, via `git grep --cached`:
+#   1. absolute workspace paths (/workspace/...) and home paths
+#      (/home/<user>/...). Test fixtures use the placeholder users below;
+#      each path on a line is judged on its own.
+#   2. internal names from $INTERNAL_NAMES (comma or newline separated,
+#      case-insensitive). A name that starts or ends with a letter, digit or
+#      `_` must not touch another such character on that side; a name that
+#      starts or ends with punctuation (e.g. `10.1.`) matches as a prefix or
+#      suffix. The list is NOT committed: CI passes it from a secret.
+#      Unset (forks, local runs) means this check is skipped.
+#
+# Findings print as file:line only, never the matched text, so a public CI
+# log does not repeat what it found. Exit 0 clean, 1 findings, 2 usage or
+# grep error (it fails closed).
+set -euo pipefail
+
+[[ $# -eq 0 ]] || { echo "usage: check-hygiene (no arguments; reads INTERNAL_NAMES)" >&2; exit 2; }
+top=$(git rev-parse --show-toplevel) || exit 2
+cd "$top"
+
+# Placeholder home directories used by tests; anything else is a real path.
+fixture_users='u|someone|user|runner|me|example'
+self='scripts/check-hygiene'
+found=0
+
+# git grep: 0 = matches, 1 = none, anything else = error (fail closed).
+scan() { # args: git grep options + pattern; prints file:line:match per match
+    local rc=0 out
+    out=$(git grep --cached -I -n -o "$@" -- . ":!$self") || rc=$?
+    if [[ $rc -gt 1 ]]; then
+        echo "check-hygiene: git grep failed (rc=$rc)" >&2
+        exit 2
+    fi
+    printf '%s' "$out"
+}
+
+report() { # $1 = label, stdin = file:line[:match] lines
+    local label=$1 file line rest
+    while IFS=: read -r file line rest; do
+        [[ -n $file ]] || continue
+        printf '::error file=%s,line=%s::%s\n' "$file" "$line" "$label"
+        found=1
+    done < <(grep -v '^$' | cut -d: -f1,2 | sort -u)
+}
+
+# Each match is one path token, so a fixture path cannot hide a real one on
+# the same line.
+raw=$(scan -E '/workspace/|/home/[A-Za-z0-9._-]+/') # plain assignment: a scan error exits 2
+paths=$(grep -vE ":/home/(${fixture_users})/\$" <<<"$raw" || true)
+[[ -z $paths ]] || report "absolute workspace or home path" <<<"$paths"
+
+names=${INTERNAL_NAMES:-}
+if [[ -n ${names//[[:space:],]/} ]]; then
+    alts=()
+    while IFS= read -r n; do
+        n=$(sed 's/^[[:space:]]*//; s/[[:space:]]*$//' <<<"$n")
+        [[ -n $n ]] || continue
+        esc=$(sed 's/[][\.*^$|+?(){}/]/\\&/g' <<<"$n")
+        pre='' post=''
+        [[ $n =~ ^[[:alnum:]_] ]] && pre='(^|[^[:alnum:]_])'
+        [[ $n =~ [[:alnum:]_]$ ]] && post='($|[^[:alnum:]_])'
+        alts+=("${pre}${esc}${post}")
+    done < <(tr ',' '\n' <<<"$names")
+    pattern=$(IFS='|'; echo "${alts[*]}")
+    hits=$(scan -i -E "$pattern")
+    [[ -z $hits ]] || report "internal name (listed in the INTERNAL_NAMES secret)" <<<"$hits"
+else
+    echo "check-hygiene: INTERNAL_NAMES unset, name check skipped"
+fi
+
+if [[ $found -eq 1 ]]; then
+    echo "check-hygiene: findings above (file:line only)" >&2
+    exit 1
+fi
+echo "check-hygiene: clean"

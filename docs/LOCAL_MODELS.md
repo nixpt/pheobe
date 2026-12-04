@@ -100,8 +100,7 @@ Two facts, each with one line of evidence:
 1. **renders tools** — the same request with and without `tools` must cost
    more prompt tokens with them. A delta of 0 means the schemas were parsed
    and discarded server-side; the model cannot call what it has never seen.
-   (zorro serve at 0.43 does this — its `tools` become a decode grammar only;
-   zorro `ZORRO-020` tracks the fix.)
+   (Some local servers do this: their `tools` become a decode grammar only.)
 2. **structured calls** — the reply carries `tool_calls[]` with
    `type: "function"`. If the text of a call is sitting in `content` instead,
    the server rendered the tools but is running the wrong parser.
@@ -117,7 +116,7 @@ version before blaming a pheobe run.
 | Qwen3.5-4B Q4_K_M | llama | `multiply`: 19 turns / 11 s · `stats.py`: correct edits, then ran `git init --bare` in the kitchen | pheobe issue 17; keep to single-file tasks until it lands |
 | Qwen3.5-4B bf16 | vllm | `multiply`: 8 turns / 26 s | needs the whole GPU; `TOOL_PARSER=qwen3_xml` |
 | Qwen3.5-0.8B | vllm | engine fine; the model mangles a two-file edit over 48 turns | smoke-test model only |
-| any GGUF | zorro serve 0.43 | `ok: false` — tools not rendered | not a pheobe endpoint yet (`ZORRO-020`) |
+| any GGUF | a server that drops `tools` | `ok: false` — tools not rendered | not a pheobe endpoint until it renders tools |
 
 **Qwen3.5 on vLLM emits Qwen3-Coder-style XML** (`<function=…><parameter=…>`),
 not Hermes JSON: use `TOOL_PARSER=qwen3_xml` and `REASONING_PARSER=qwen3`.

@@ -48,8 +48,7 @@ The upstream tool appends JSONL records with `id`, `from`, `ts`, `type`, `body`,
 not OS locks on the claimed resource. `read --raw` exposes the upstream JSONL.
 
 Backend lookup is `PHEOBE_AGENT_SYNC_BIN` (explicit executable path), then
-`agent-sync` on PATH, then `/workspace/projects/jokersquad/bin/agent-sync` on this
-box. Install the fleet tool or set that override on another machine. The wrapper
+`agent-sync` on `PATH`. Install the `agent-sync` tool or set that override. The wrapper
 always supplies an explicit channel file, so ambient `AGENT_SYNC_FILE` and
 `AGENT_COMMS_DIR` cannot redirect pheobe traffic. `--file` and `--name` are not
 wrapper options. `PHEOBE_AS` becomes the sender; otherwise upstream uses
@@ -72,6 +71,6 @@ On arrival, read the recent channel alongside the planning board. Post a claim
 before overlapping edits, then updates that name the resource, result, or blocker.
 At handoff, post what finished and what remains; acknowledge messages that need
 an explicit response. Keep accepted decisions in `.dejavue/`, task status in
-`.jagent/planning/`.
+the (untracked) `.jagent/planning/`.
 
 The channel makes discussion visible; it does not replace those durable records.

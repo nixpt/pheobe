@@ -21,8 +21,7 @@ Commands (agent-sync):
                                Alias for the bounded polling follower
 
 Identity: PHEOBE_AS, then AGENT_NAME, then the agent-sync user default.
-Backend: PHEOBE_AGENT_SYNC_BIN, then agent-sync on PATH, then the local
-/workspace/projects/jokersquad/bin/agent-sync installation.
+Backend: PHEOBE_AGENT_SYNC_BIN, then agent-sync on PATH.
 All linked worktrees share the primary checkout's .jagent/sync/pheobe.jsonl.
 EOF
 }
@@ -64,7 +63,6 @@ fi
 backend="${PHEOBE_AGENT_SYNC_BIN:-}"
 if [[ -z "$backend" ]]; then
     backend="$(command -v agent-sync || true)"
-    [[ -n "$backend" ]] || backend=/workspace/projects/jokersquad/bin/agent-sync
 fi
 [[ -x "$backend" ]] || die 'agent-sync unavailable; set PHEOBE_AGENT_SYNC_BIN to its executable path'
 command -v jq >/dev/null || die 'agent-sync requires jq'

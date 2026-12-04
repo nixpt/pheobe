@@ -12,9 +12,9 @@ dcp: DCP/1.0
 
 ## Operating Rules
 
-- Read `.jagent/planning/RULES.md` first — one worktree per ticket, never commit to `main`, verify a ticket's status before working it, file new defects as their own issue, LOC budget 500 soft / 1000 hard.
+- Maintainers: read `.jagent/planning/RULES.md` first (a private workspace copy; `.jagent/` is not tracked in this public repo, see #21) — one worktree per ticket, never commit to `main`, verify a ticket's status before working it, file new defects as their own issue, LOC budget 500 soft / 1000 hard.
 - Coordinate live through `scripts/pheobe-sync` (`read --tail 30` on arrival, `claim` before overlapping edits, `done` at handoff). Several agents work this repo at once.
-- Planned work is a `PHEOBE-N` ticket in `.jagent/planning/tickets/`; observed defects are `.jagent/issues/NN-*.md`; the board is `.jagent/planning/TASKS.md`.
+- Planned work is a `PHEOBE-N` ticket in the private `.jagent/planning/tickets/`; observed defects are `.jagent/issues/NN-*.md`; the board is `.jagent/planning/TASKS.md`. Outside contributors use GitHub issues.
 - The handoff report is the contract. Mechanical fields (`branch`, `commits`, `tests`) are always computed by pheobe, never taken from a model's prose.
 - `CLAUDE.md` / `AGENTS.md` are generated from this file (`dejavue export --target claude|codex --replace`); fix this file and regenerate, never the adapter file.
 
