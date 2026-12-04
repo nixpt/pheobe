@@ -481,7 +481,7 @@ model's memory of what version the ecosystem is on.
 adopting host) has a knowledge cutoff. A confident guess about an API that
 changed last quarter is worse than an admission of ignorance.
 
-**Borrowed from the squad:** jokersquad's `ctx` tool — a curated,
+**Borrowed from the squad:** the fleet tooling's `ctx` tool — a curated,
 freshness-tracked, citable *world model* of subjects a model cannot know:
 
 - `internal` — our own projects; never in any training set, however new
@@ -693,7 +693,7 @@ instead of pheobe's files; `none` keeps the run memoryless. The kit
 declares the mapping; the store interface is one trait in code so the
 override is a swap, not a fork.
 
-## Borrowed: jokersquad host-layer (final sweep)
+## Borrowed: fleet host-layer (final sweep)
 
 | borrow | what | where in pheobe |
 |---|---|---|
@@ -1045,7 +1045,7 @@ from ttl/budget at intake.
   per repo by `.pheobe/persona.md`.
 - `~/.pheobe/skills/` + repo `.pheobe/skills/` — markdown skill files loaded
   into the system prompt, same convention the workspace already uses for
-  personas/skills (jokersquad identities, buckets-usage skill).
+  personas/skills (fleet identities, buckets-usage skill).
 - The canon ships as skills, not just prose: `know-before-build`,
   `minimal-primitives`, `say-it-twice`, `remove-special-cases`,
   `machine-checks`, `record-doubts`, `honest-handoff`, `stoic-budget` —
@@ -1075,7 +1075,7 @@ Each kit is a thin wrapper over the JSON contract; none of them change it.
 pheobe run     <task.json|-|--task "…">  # the loop, self mode; JSON report on stdout
 pheobe verify  <task.json>               # done_when + allowlist gate; exit 0/1
 pheobe host    setup|finish <task.json>  # host supervisor: provision kitchen, then exit gate
-pheobe ctx     list|brief|get|search|new|verify   # knowledge drive (borrowed from jokersquad ctx)
+pheobe ctx     list|brief|get|search|new|verify   # knowledge drive (borrowed from the fleet ctx)
 pheobe acp     [--stdio]                 # ACP stdio server (bro/ACP adopters)
 pheobe adopt   <claude|opencode|codex|bro> [--host]  # print/install that harness's kit
 pheobe doctor                              # version vs public channel + endpoint + primitives

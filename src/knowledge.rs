@@ -1,4 +1,4 @@
-//! pheobe ctx — the knowledge drive (borrowed from jokersquad's ctx tool).
+//! pheobe ctx — the knowledge drive (borrowed from the fleet ctx tool).
 //! Entries: version-controlled markdown with front-matter, kinded internal /
 //! external / reference, stale after 90 days. `brief` emits the prompt block
 //! with the standing preamble: where it conflicts with what you "know", it is

@@ -1,5 +1,5 @@
 //! The bash tool and its safe-exec plumbing: the destructive guard
-//! (jokersquad semantics — hard-deny, modes warn/deny/off), the sandbox
+//! (fleet semantics — hard-deny, modes warn/deny/off), the sandbox
 //! tier ladder (strict/moderate = bwrap, free = plain subprocess), and the
 //! `bash` tool that routes through both.
 
@@ -10,7 +10,7 @@ use serde_json::json;
 use std::path::Path;
 use std::process::Command;
 
-/// jokersquad safe-exec semantics: hard-deny destructive patterns, modes
+/// fleet safe-exec semantics: hard-deny destructive patterns, modes
 /// warn/deny/off (default deny). Exit 99 on hard-deny is upstream's shape.
 pub(crate) fn destructive_guard(cmd: &str) -> Option<&'static str> {
     const DENY: &[(&str, &str)] = &[

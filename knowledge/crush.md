@@ -4,7 +4,7 @@ name: Crush language (crush-ast / CAST / CASM / crush-vm)
 kind: external
 version: "crush-ast 0.3.7 (43 crates)"
 last_verified: 2026-09-16
-verified_by: nixp
+verified_by: maintainer
 cutoff_gap: true
 tags: [crush, crush-ast, cast, casm, crush-vm, fleet-language, polyglot, exosphere]
 sources:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repo-local front door to jokersquad's agent-sync. See docs/SYNC.md.
+# Repo-local front door to the fleet tooling's agent-sync. See docs/SYNC.md.
 set -euo pipefail
 
 die() { printf 'pheobe-sync: %s\n' "$*" >&2; exit 1; }

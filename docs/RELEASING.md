@@ -1,6 +1,6 @@
 # Releasing pheobe
 
-Version moves with the work (fleet doctrine, `squadron/bin/bump-version`).
+Version moves with the work (fleet doctrine, the upstream bump script).
 Nothing here is run by hand after the first release.
 
 ```text
@@ -55,5 +55,5 @@ pushed (bump first, tag second) and the run fails loudly — no orphan tag.
 ## Kit provenance
 
 `scripts/bump-version.sh` and `release.yml` are installed copies of
-`squadron/bin/bump-version --install`; edit there and re-install, not here.
+the upstream bump script with `--install`; edit there and re-install, not here.
 `publish.yml` follows `api-drift`'s (the fleet's first crates.io crate).

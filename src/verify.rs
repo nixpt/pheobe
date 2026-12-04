@@ -1,5 +1,5 @@
 //! verify — the mechanical exit gate (borrowed from mayfly's done_when +
-//! jokersquad's scan gate). A run ends here or it reports failure.
+//! the fleet scan gate). A run ends here or it reports failure.
 
 use crate::report::TestEvidence;
 use crate::task::{DoneWhen, Task};

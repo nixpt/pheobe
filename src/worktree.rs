@@ -1,6 +1,6 @@
 //! Worktree isolation — pheobe never cooks in the parent's checkout.
 //! Ladder: buckets worktree (when on PATH) > plain git worktree add. In a
-//! fleet repo (has `.jagent/`, squadron SQ-204) the worktree goes INSIDE the
+//! fleet repo (has `.jagent/`) the worktree goes INSIDE the
 //! repo at `.jagent/worktrees/<branch>` with sibling links (PHEOBE-51,
 //! `siblings`); elsewhere it stays a sibling of the repo.
 //! Warn when the given repo looks like a primary source checkout and

@@ -1,10 +1,10 @@
-//! In-repo worktree placement (PHEOBE-51, squadron SQ-204).
+//! In-repo worktree placement (PHEOBE-51, fleet tooling).
 //!
 //! A repo that carries `.jagent/` keeps agent worktrees INSIDE it, at
 //! `<repo>/.jagent/worktrees/<name>`, so an engine pointed at the repo never
 //! needs permissions outside it. Relative sibling path-deps (`../other-repo`)
 //! then resolve through `.jagent/worktrees/<sib> -> ../../../<sib>` links.
-//! This is a dependency-free port of squadron's `worktree_scan_siblings` /
+//! This is a dependency-free port of the fleet's `worktree_scan_siblings` /
 //! `worktree_link_siblings` (lib/worktree-path.sh), the same rule buckets
 //! (BUCKETS-17) applies.
 

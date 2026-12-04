@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/bump-version.sh — bump the pheobe version on merge to main.
-# Installed by squadron/bin/bump-version --install (from squadron; edit there
+# Installed by the upstream bump script with --install (edit it there
 # and re-run --install to update, not here — this copy will be overwritten).
 #
 # Bump type inferred from conventional-commit messages since the last v* tag:
@@ -9,7 +9,7 @@
 #   fix: / perf: / refactor: / revert: / *   → patch  (default)
 #
 # Version surface auto-detected: [workspace.package] or [package] version in
-# root Cargo.toml, else a plain top-level VERSION file. See squadron/bin/bump-version
+# root Cargo.toml, else a plain top-level VERSION file. See the upstream bump script
 # --help for the full doc.
 set -euo pipefail
 
@@ -23,7 +23,7 @@ GIT_EMAIL="${BUMPVER_GIT_EMAIL:-release@pheobe.local}"
 log() { printf 'bump-version: %s\n' "$*" >&2; }
 
 # Auto-detect main vs master unless BUMPVER_MAIN_BRANCH pins one explicitly —
-# several fleet repos still default to master (workspace-meta, jokersquad, …).
+# several fleet repos still default to master (not just main).
 CUR_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo HEAD)"
 if [ -n "${BUMPVER_MAIN_BRANCH:-}" ]; then
   MAIN_BRANCH="$BUMPVER_MAIN_BRANCH"
