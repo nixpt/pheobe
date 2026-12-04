@@ -142,6 +142,8 @@ enum AdoptCmd {
     Kimi,
     /// Print the antigravity (agy) skill and adoption kit
     Agy,
+    /// Print the Muse host-mode skill and adoption kit
+    Muse,
 }
 
 #[derive(Subcommand, Debug)]
@@ -352,6 +354,11 @@ fn cmd_adopt(cmd: Option<AdoptCmd>) -> Result<()> {
         Some(AdoptCmd::Agy) => {
             print!("{}", include_str!("../adopt/agy/README.md"));
             print!("{}", include_str!("../adopt/agy/skill.md"));
+        }
+        Some(AdoptCmd::Muse) => {
+            print!("{}", include_str!("../adopt/muse/README.md"));
+            print!("{}", include_str!("../adopt/muse/skill.md"));
+            print!("{}", include_str!("../adopt/muse/skill.yaml"));
         }
     }
     Ok(())
