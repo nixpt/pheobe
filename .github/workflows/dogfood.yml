@@ -19,7 +19,7 @@ on:
       version:
         description: "pheobe release to run (pinned)"
         required: true
-        default: "1.3.2"
+        default: "1.4.1"
       task:
         description: "The task, in plain words"
         required: true

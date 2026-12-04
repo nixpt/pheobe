@@ -50,7 +50,7 @@ worktree, and exposes the report as step outputs (`ok`, `status`, `branch`,
 - id: pheobe
   uses: nixpt/run-pheobe@v1
   with:
-    version: 1.3.2                        # pheobe release to run
+    version: 1.4.1                        # pheobe release to run
     task: Add --json output to `foo report`
     done-when: cargo test -p foo report   # must exit 0 in the worktree
     base-url: ${{ secrets.PHEOBE_BASE_URL }}
