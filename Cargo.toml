@@ -3,6 +3,8 @@ name = "pheobe"
 version = "1.3.2"
 description = "A coding workhorse with no face. Task in, worktree branch + handoff report out."
 edition = "2021"
+# ErrorKind::ExecutableFileBusy (src/fmt.rs)
+rust-version = "1.83"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/nixpt/pheobe"

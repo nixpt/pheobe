@@ -83,6 +83,20 @@ fn run(wt: &Path, argv: &[String]) -> std::io::Result<Output> {
     }
 }
 
+/// Does this spawn error mean "the formatter is not installed" (silent skip)?
+/// NotFound always does. For a bare name looked up on PATH, so does
+/// PermissionDenied: execvp reports EACCES instead of ENOENT when no entry
+/// has the binary but one PATH entry could not be searched (an unreadable
+/// dir, or a dir that happens to carry the formatter's name). For a path
+/// (prettier in node_modules) EACCES means present but not runnable.
+fn not_installed(argv0: &str, e: &std::io::Error) -> bool {
+    match e.kind() {
+        ErrorKind::NotFound => true,
+        ErrorKind::PermissionDenied => !argv0.contains(std::path::MAIN_SEPARATOR),
+        _ => false,
+    }
+}
+
 /// Best-effort format of a just-written/edited file. `Some(note)` carries the
 /// tool-result tail: a formatted note, or a doubt note when the formatter
 /// fails or will not start. Not installed (NotFound) / disabled / no formatter
@@ -94,8 +108,7 @@ pub fn format_on_write(wt: &Path, path: &Path) -> Option<String> {
     let (name, argv) = formatter_for(wt, path)?;
     let out = match run(wt, &argv) {
         Ok(o) => o,
-        // not installed: silent skip
-        Err(e) if e.kind() == ErrorKind::NotFound => return None,
+        Err(e) if not_installed(&argv[0], &e) => return None,
         // installed but would not start (permissions, still busy, bad
         // interpreter…): the file is unformatted, so say so
         Err(e) => {
@@ -207,6 +220,45 @@ mod tests {
         let dir = scratch("missing");
         // prettier resolves to <wt>/node_modules/.bin/prettier, which is absent
         assert!(format_on_write(&dir, Path::new("web/app.js")).is_none());
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn spawn_errors_that_mean_not_installed() {
+        let e = |k: ErrorKind| std::io::Error::from(k);
+        // bare names resolve on PATH: EACCES there is "not found", see
+        // not_installed()
+        assert!(not_installed("gofmt", &e(ErrorKind::NotFound)));
+        assert!(not_installed("gofmt", &e(ErrorKind::PermissionDenied)));
+        assert!(!not_installed("gofmt", &e(ErrorKind::ExecutableFileBusy)));
+        // a path: present but not runnable is worth a doubt note
+        let p = "/wt/node_modules/.bin/prettier";
+        assert!(not_installed(p, &e(ErrorKind::NotFound)));
+        assert!(!not_installed(p, &e(ErrorKind::PermissionDenied)));
+    }
+
+    /// execvp's EACCES-for-missing case, for real: a PATH holding only an
+    /// unsearchable dir. Spawned with the PATH as a Command value, so the
+    /// process env is untouched.
+    #[cfg(unix)]
+    #[test]
+    fn unsearchable_path_entry_reports_permission_denied() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = scratch("eacces");
+        let locked = dir.join("locked");
+        std::fs::create_dir_all(&locked).unwrap();
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let r = Command::new("pheobe-no-such-formatter")
+            .env("PATH", &locked)
+            .output();
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let err = r.unwrap_err();
+        // root can search a 000 dir and gets NotFound; both must be a skip
+        assert!(
+            not_installed("pheobe-no-such-formatter", &err),
+            "{:?}: {err}",
+            err.kind()
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
